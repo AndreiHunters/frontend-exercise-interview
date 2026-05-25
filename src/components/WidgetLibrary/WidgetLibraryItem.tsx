@@ -19,8 +19,6 @@ interface WidgetLibraryItemProps {
   onAdd: (widgetId: string) => void;
 }
 
-// ISSUE M5 — wrapped in memo but onAdd is a new function reference on every render,
-// so memoization never actually prevents re-renders
 const WidgetLibraryItem = memo(({
   widget,
   isAdded,

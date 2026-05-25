@@ -1,4 +1,3 @@
-// ISSUE N2 — useRef imported but never used
 import { useEffect, useRef, useState } from 'react';
 import { Widget } from '~/types/widget.types';
 import { useWidgets } from '~/queries/widgets/useWidgets';
@@ -20,15 +19,12 @@ import {
   SearchWrapper,
 } from './widgetLibrary.styles';
 
-// ISSUE H3 — widgetsOnDashboard typed as any[]
 interface WidgetLibraryPanelProps {
   dashboardId: string;
   widgetsOnDashboard: any[];
   onClose: () => void;
 }
 
-// ISSUE M4 — component handles data fetching, filtering, grouping, and rendering;
-// the widget list rendering should be extracted into a separate WidgetLibraryList component
 export const WidgetLibraryPanel = ({
   dashboardId,
   widgetsOnDashboard,
@@ -38,8 +34,6 @@ export const WidgetLibraryPanel = ({
   const addMutation = useAddWidgetMutation({ dashboardId });
 
   const [searchQuery, setSearchQuery] = useState('');
-  // ISSUE H1 — filteredWidgets stored in state + synced via useEffect
-  // should be derived with useMemo
   const [filteredWidgets, setFilteredWidgets] = useState<Widget[]>([]);
 
   useEffect(() => {
@@ -52,26 +46,17 @@ export const WidgetLibraryPanel = ({
           w.category.toLowerCase().includes(searchQuery.toLowerCase())
       )
     );
-    // ISSUE H4 — searchQuery missing from dependency array
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allWidgets]);
 
-  // ISSUE M1 — filtering + search logic should live in a dedicated hook (e.g. useWidgetSearch.ts)
-
-  // ISSUE M2 — O(n) lookup on every render; should be a Set
   const alreadyAddedIds = widgetsOnDashboard.map((w) => w.id);
 
-  // ISSUE M6 — handleAdd not wrapped in useCallback; new reference on every render
-  // means memo on WidgetLibraryItem never prevents re-renders
   const handleAdd = (widgetId: string) => {
-    // ISSUE N1 — console.log left in
     console.log('Adding widget', widgetId);
     addMutation.mutate(widgetId);
     onClose();
   };
 
-  // ISSUE M7 — byCategory and categories are computed before the isPending/isError early returns;
-  // this work runs on every render even when the component is going to return early
   const byCategory = filteredWidgets.reduce<Record<string, Widget[]>>((acc, widget) => {
     if (!acc[widget.category]) acc[widget.category] = [];
     acc[widget.category].push(widget);
@@ -80,8 +65,6 @@ export const WidgetLibraryPanel = ({
 
   const categories = Object.keys(byCategory).sort();
 
-  // ISSUE M3 — Overlay + Panel + PanelHeader duplicated in every early return;
-  // should extract a shared PanelShell component
   if (isPending) {
     return (
       <Overlay onClick={onClose}>
@@ -93,7 +76,6 @@ export const WidgetLibraryPanel = ({
             </Button>
           </PanelHeader>
           <FlexMiddle style={{ flex: 1 }}>
-            {/* ISSUE N7 — magic number; should use a named constant or LoadingSpinner's default size */}
             <LoadingSpinner size={32} />
           </FlexMiddle>
         </Panel>
@@ -137,10 +119,7 @@ export const WidgetLibraryPanel = ({
         </SearchWrapper>
 
         <PanelBody>
-          {/* ISSUE H2 — filteredWidgets is [] on first render before data loads,
-              so "No widgets found" flashes briefly during the initial fetch */}
           {filteredWidgets.length === 0 && (
-            // ISSUE N8 — inline style mixed with styled-components; should be a styled component.
             <FlexMiddle
               style={{ flex: 1, flexDirection: 'column', gap: theme.spaces.md }}
             >
