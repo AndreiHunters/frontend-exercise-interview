@@ -25,7 +25,6 @@ const WidgetLibraryItem = memo(({
   isAdding,
   onAdd,
 }: WidgetLibraryItemProps) => {
-  // ISSUE M10 — let used for a variable that is never reassigned
   let buttonLabel = isAdded ? 'Added' : 'Add';
 
   return (
@@ -49,7 +48,6 @@ const WidgetLibraryItem = memo(({
         </Button>
       </ItemHeader>
 
-      {/* ISSUE N5 — redundant null check; widget.data?.length > 0 is sufficient */}
       {widget.data && widget.data.length > 0 && (
         <ChartPreview>
           <ChartView widget={widget} height={100} />

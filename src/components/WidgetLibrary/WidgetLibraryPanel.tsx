@@ -41,7 +41,6 @@ export const WidgetLibraryPanel = ({
     setFilteredWidgets(
       allWidgets.filter(
         (w) =>
-          // ISSUE N6 — searchQuery not trimmed; "  abc  " won't match "abc"
           w.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           w.category.toLowerCase().includes(searchQuery.toLowerCase())
       )
@@ -133,7 +132,6 @@ export const WidgetLibraryPanel = ({
             <FlexColumn key={category} gap={theme.spaces.md}>
               <CategoryLabel>{category}</CategoryLabel>
               {byCategory[category].map((widget, index) => (
-                // ISSUE N3 — index used as key instead of widget.id
                 <WidgetLibraryItem
                   key={index}
                   widget={widget}
